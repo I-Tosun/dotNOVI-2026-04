@@ -118,10 +118,9 @@ DELETE /api/notes/:id
 
 ### Health Check
 
-```bash
-# Health status
-GET /health
-```
+- GET /health/live: geeft 200 terug controleert zonder database check
+- GET /health/ready: 200 als PostgreSQL bereikbaar is, anders 503 als die geen verbinding kan maken
+- GET /health: blijft bestaan en werkt hetzelfde als /health/ready
 
 Respons:
 ```json
@@ -133,6 +132,13 @@ Respons:
 }
 ```
 
+### Version
+- GET /version: geeft name: dotNOVI,version:1.0.0, commit "unknown" terug (HTTP 200)
+- commit komt uit `APP_COMMIT_SHA`; lokaal "unknown", bij deployment vult de pipeline de commit-SHA in.
+
+
+
+
 ## Environment Variabelen
 
 | Variabele | Beschrijving | Default |
@@ -140,6 +146,7 @@ Respons:
 | `PORT` | Server port | 3000 |
 | `NODE_ENV` | Development/production | development |
 | `DATABASE_URL` | PostgreSQL connection string | (optioneel) |
+| APP_COMMIT_SHA | Commit-SHA van de gedeployde versie | unknown |
 
 ## Database Schema
 
