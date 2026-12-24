@@ -1,29 +1,55 @@
-name: CI                         # naam in de Actions-tab
+name: CI
 
-on:                              # TRIGGER: wanneer draait hij?
+on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-jobs:                            # JOBS: draaien standaard parallel
-  test:                          # naam van de job
-    runs-on: ubuntu-24.04      # RUNNER: een lege Linux-machine van GitHub
-    steps:                       # STEPS: draaien na elkaar
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
       - name: Checkout code
-        uses: actions/checkout@v6        # haalt je code op (de runner is leeg!)
-
+        uses: actions/checkout@v6
       - name: Setup Node.js
-        uses: actions/setup-node@v6      # installeert Node
+        uses: actions/setup-node@v6
         with:
           node-version: 20
-          cache: npm                     # bewaart npm-downloads tussen runs = sneller
-
+          cache: npm
       - name: Install dependencies
-        run: npm ci                      # volgens package-lock.json
-
+        run: npm ci
       - name: Lint
-        run: npm run lint                # codekwaliteit eslint
+        run: npm run lint
 
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Test
-        run: npm test                    # jest + coverage
+        run: npm test
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Build Docker image
+        run: docker build -f Dockerfile.multistage -t dotnovi:${{ github.sha }} .
+
+  deploy:
+    needs: [build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Deploy (placeholder)
+        run: echo "Deploying dotnovi:${{ github.sha }}..."
