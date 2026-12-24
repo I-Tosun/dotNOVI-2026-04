@@ -1,0 +1,29 @@
+name: CI                         # naam in de Actions-tab
+
+on:                              # TRIGGER: wanneer draait hij?
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:                            # JOBS: draaien standaard parallel
+  test:                          # naam van de job
+    runs-on: ubuntu-24.04      # RUNNER: een lege Linux-machine van GitHub
+    steps:                       # STEPS: draaien na elkaar
+      - name: Checkout code
+        uses: actions/checkout@v6        # haalt je code op (de runner is leeg!)
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6      # installeert Node
+        with:
+          node-version: 20
+          cache: npm                     # bewaart npm-downloads tussen runs = sneller
+
+      - name: Install dependencies
+        run: npm ci                      # volgens package-lock.json
+
+      - name: Lint
+        run: npm run lint                # codekwaliteit eslint
+
+      - name: Test
+        run: npm test                    # jest + coverage
