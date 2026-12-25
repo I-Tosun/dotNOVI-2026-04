@@ -1,0 +1,35 @@
+name: Publish image to ACR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: acrdotnoviisso
+  IMAGE: acrdotnoviisso.azurecr.io/dotnovi:v1
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Login to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Build image
+        run: docker build -f Dockerfile.multistage -t ${{ env.IMAGE }}
+
+      - name: Push image
+        run: docker push ${{ env.IMAGE }}
