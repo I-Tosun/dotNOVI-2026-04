@@ -4,6 +4,14 @@ export default {
     'src/**/*.js',
     '!src/index.js',
   ],
+  coverageThreshold: {
+    global: {
+      lines: 55,
+      statements: 55,
+      branches: 55,
+      functions: 65,
+    },
+  },
   coveragePathIgnorePatterns: [
     '/node_modules/',
   ],
