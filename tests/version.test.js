@@ -21,7 +21,7 @@ describe('GET /version', () => {
         const response = await request(app).get('/version').expect(200);
         expect(response.body).toEqual({
             name: 'dotNOVI',
-            version: '1.0.0',
+            version: '1.1.0',
             commit: 'unknown',
         });
     });
